@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Where Does the Rain Go? — Interactive Hydrology</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main id="intro-screen" class="screen">
+    <div class="intro-container">
+      <img
+        src="image/rain.jpg"
+        alt="Rain clouds and falling raindrops logo"
+        class="intro-logo"
+      >
+      <h1>Where Does the Rain Go?</h1>
+      <p class="subtitle">
+        An interactive exploration of water, soil, trees, concrete, and what happens beneath our feet every time it rains.
+      </p>
+
+      <button id="start-btn" class="btn-primary" type="button">
+        Start Exploring
+      </button>
+
+      <p class="meta-note">
+        5 short interactive chapters &middot; Best viewed with curiosity
+      </p>
+    </div>
+  </main>
+
+  <section id="app-screen" class="screen" hidden>
+    <header class="top-bar">
+      <div class="top-left">
+        <button id="back-intro-btn" class="btn-ghost" type="button">&larr; Intro</button>
+        <img
+          src="image/rain.jpg"
+          alt="Where Does the Rain Go? logo"
+          class="nav-logo"
+        >
+        <span class="brand">Where Does the Rain Go?</span>
+      </div>
+
+      <nav id="chapter-nav" class="chapter-pills" aria-label="Chapters">
+        <button class="pill active" type="button" data-chapter="1">1. The Rain Begins</button>
+        <button class="pill" type="button" data-chapter="2">2. Under the Surface</button>
+        <button class="pill" type="button" data-chapter="3">3. Forest vs Concrete</button>
+        <button class="pill" type="button" data-chapter="4">4. Create a Flood</button>
+        <button class="pill" type="button" data-chapter="5">5. Save the Village</button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <div class="stage-area">
+        <canvas id="landscape-canvas" aria-label="Interactive side-view landscape"></canvas>
+        <div id="canvas-status" class="canvas-hint">
+          Watch rain infiltrate soil, flow as runoff, and recharge groundwater
+        </div>
+      </div>
+
+      <aside class="control-dock" aria-label="Simulation controls">
+        <div class="dock-header">
+          <h2 id="chapter-title">1. The Rain Begins</h2>
+          <p id="chapter-summary" class="dock-summary">
+            Change rainfall intensity to see how rain splits between entering the soil and flowing across the surface.
+          </p>
+          <p id="chapter-explanation" class="explanation-note">
+            When rain hits the ground, some water soaks into pores (infiltration) and some flows downhill over the surface (surface runoff) toward the river. Water that enters soil can be stored or slowly percolate deeper toward groundwater (recharge).
+          </p>
+          <p id="chapter-assumption" class="assumption-note">
+            Simplified model: Water depth is tracked in millimeters (mm) on a conceptual side-view slope.
+          </p>
+        </div>
+
+        <div id="controls-container" class="controls-slot">
+          <div id="base-controls" class="base-controls">
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>Soil Type</span>
+                <span id="soil-type-note" class="control-value">Balanced intake</span>
+              </div>
+              <div id="soil-type-group" class="segmented-group" role="group" aria-label="Soil type">
+                <button class="seg-btn" type="button" data-soil="sandy">Sandy</button>
+                <button class="seg-btn active" type="button" data-soil="loamy">Loamy</button>
+                <button class="seg-btn" type="button" data-soil="clay">Clay</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="rain-intensity-slider">Rainfall Intensity</label>
+                <span id="rain-intensity-label" class="control-value">Moderate (50%)</span>
+              </div>
+              <input
+                id="rain-intensity-slider"
+                type="range"
+                min="0"
+                max="100"
+                step="5"
+                value="50"
+              >
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="vegetation-slider">Vegetation Coverage</label>
+                <span id="vegetation-label" class="control-value">50%</span>
+              </div>
+              <input
+                id="vegetation-slider"
+                type="range"
+                min="0"
+                max="100"
+                step="5"
+                value="50"
+              >
+            </div>
+          </div>
+
+          <div id="flood-controls" class="flood-controls" hidden>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="slope-slider">Ground Slope</label>
+                <span id="slope-label" class="control-value">Moderate (35%)</span>
+              </div>
+              <input
+                id="slope-slider"
+                type="range"
+                min="5"
+                max="100"
+                step="5"
+                value="35"
+              >
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="init-moisture-slider">Initial Soil Moisture</label>
+                <span id="init-moisture-label" class="control-value">38%</span>
+              </div>
+              <input
+                id="init-moisture-slider"
+                type="range"
+                min="0"
+                max="100"
+                step="5"
+                value="38"
+              >
+            </div>
+
+            <div class="flood-status-bar">
+              <span>River Level: <strong id="stat-river-level">25%</strong></span>
+              <span id="flood-badge" class="flood-badge calm">Normal</span>
+            </div>
+
+            <p class="disclaimer-note">
+              Educational simulation only — not a real flood prediction system.
+            </p>
+          </div>
+
+          <div id="village-controls" class="village-controls" hidden>
+            <div class="control-label-row">
+              <span>Village Actions</span>
+              <span class="control-value">Toggle &amp; compare</span>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-item">
+                <input type="checkbox" data-measure="plantTrees">
+                <span>Plant trees</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" data-measure="greenSpaces">
+                <span>Add green spaces</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" data-measure="restoreWetlands">
+                <span>Restore wetlands</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" data-measure="reduceConcrete">
+                <span>Reduce concrete surfaces</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" data-measure="improveDrainage">
+                <span>Improve drainage</span>
+              </label>
+            </div>
+
+            <div class="action-row">
+              <button id="save-baseline-btn" class="btn-secondary" type="button">
+                Save Before Run
+              </button>
+              <button id="rerun-village-btn" class="btn-secondary" type="button">
+                Run Again
+              </button>
+            </div>
+
+            <div id="village-compare-box" class="comparison-box" hidden>
+              <div class="comparison-title">Before vs. Current Run</div>
+              <div class="comparison-row">
+                <span>Before Runoff / River</span>
+                <strong id="before-run-vals">—</strong>
+              </div>
+              <div class="comparison-row">
+                <span>Current Runoff / River</span>
+                <strong id="after-run-vals">—</strong>
+              </div>
+            </div>
+
+            <p class="conclusion-box">
+              <strong>Takeaway:</strong> Rainwater follows the path of least resistance. Healthy soil, trees, green spaces, and wetlands slow and soak up water, while sealed ground and steep slopes send water rushing into rivers faster.
+            </p>
+          </div>
+
+          <div class="balance-grid" aria-label="Water balance readouts">
+            <div class="balance-item">
+              <span class="balance-label">Infiltration</span>
+              <span id="stat-infiltration" class="balance-val">0.0 mm/s</span>
+            </div>
+            <div class="balance-item">
+              <span class="balance-label">Surface Runoff</span>
+              <span id="stat-runoff" class="balance-val">0.0 mm/s</span>
+            </div>
+            <div class="balance-item">
+              <span class="balance-label">Soil Storage</span>
+              <span id="stat-soil" class="balance-val">45 / 120 mm</span>
+            </div>
+            <div class="balance-item">
+              <span class="balance-label">Duration</span>
+              <span id="stat-duration" class="balance-val">0 s</span>
+            </div>
+          </div>
+
+          <div id="comparison-box" class="comparison-box" hidden>
+            <div class="comparison-title">Forest vs. Concrete (Same Rain)</div>
+            <div class="comparison-row">
+              <span>Forest Runoff / Infil.</span>
+              <strong id="comp-forest-vals">0.0 / 0.0 mm/s</strong>
+            </div>
+            <div class="comparison-row">
+              <span>Concrete Runoff / Infil.</span>
+              <strong id="comp-concrete-vals">0.0 / 0.0 mm/s</strong>
+            </div>
+          </div>
+
+          <button id="reset-sim-btn" class="btn-secondary" type="button">
+            Reset Water Balance
+          </button>
+        </div>
+      </aside>
+    </main>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
