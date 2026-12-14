@@ -17,10 +17,15 @@ Save the village – Try different ways to reduce flooding and protect a village
 
 Features
 Interactive 2D landscape.
+
 Animated rainfall and water movement.
+
 Different soil types and land surfaces.
+
 Interactive environmental simulations.
+
 Flooding experiments.
+
 Educational explanations of water movement.
 
 Built With
