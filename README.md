@@ -6,9 +6,13 @@ What can you explore?
 
 
 The rain begins – Explore what happens when rain reaches the ground.
+
 Under the surface – Discover how different soil types absorb water.
+
 Forest vs concrete – Compare how water behaves in natural and urban environments.
+
 Create a flood – Experiment with rainfall, soil moisture and other conditions.
+
 Save the village – Try different ways to reduce flooding and protect a village.
 
 Features
